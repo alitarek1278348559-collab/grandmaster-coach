@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-mode="light" data-board="wood">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grandmaster Coach — أستاذ الشطرنج</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d5d42'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='40' fill='%23faf7f0'%3E%E2%99%9E%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="Bilingual Arabic & English chess engine, ECO opening auditor, interactive trainer, and full game analyst with multi-view UI and customizable boards and pieces." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Header & Navigation Tabs -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">♞</div>
+        <div>
+          <div class="brand-name" data-i18n="appName">أستاذ الشطرنج</div>
+          <span class="brand-sub" data-i18n="appTagline">محرك، مدرب افتتاحيات، ومحلل مباريات</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Main navigation">
+        <button class="nav-tab active" data-screen="home" id="nav-home">
+          <span class="nav-num">1</span><span data-i18n="navHome">الرئيسية</span>
+        </button>
+        <button class="nav-tab" data-screen="play" id="nav-play">
+          <span class="nav-num">2</span><span data-i18n="navPlay">اللعب</span>
+        </button>
+        <button class="nav-tab" data-screen="openings" id="nav-openings">
+          <span class="nav-num">3</span><span data-i18n="navOpenings">الافتتاحيات</span>
+        </button>
+        <button class="nav-tab" data-screen="analysis" id="nav-analysis">
+          <span class="nav-num">4</span><span data-i18n="navAnalysis">التحليل</span>
+        </button>
+        <button class="nav-tab" data-screen="settings" id="nav-settings">
+          <span class="nav-num">5</span><span data-i18n="navSettings">الإعدادات</span>
+        </button>
+      </nav>
+
+      <div class="header-controls">
+        <button class="icon-btn" id="toggle-cmd-btn" title="Quick Commands (/)" aria-label="Quick Commands">
+          <span>⌘</span><span class="hide-sm" data-i18n="cmdHint">أوامر</span>
+        </button>
+        <button class="icon-btn" id="quick-lang-btn" aria-label="Switch Language">EN</button>
+        <button class="icon-btn" id="quick-mode-btn" aria-label="Switch Light/Dark Mode">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Collapsible Quick Command Bar -->
+  <div class="cmd-bar-wrap hidden" id="cmd-bar-wrap">
+    <form class="cmd-bar" id="cmd-form">
+      <span style="color:var(--gold);font-weight:700;">›</span>
+      <input
+        type="text"
+        id="cmd-input"
+        class="cmd-input"
+        data-i18n-placeholder="cmdPlaceholder"
+        placeholder="أمر سريع: تلميح | فخ | تشريح الموقف | شاشة: التحليل | وضع داكن | English..."
+        autocomplete="off"
+      />
+      <button type="submit" class="btn btn-primary btn-sm" data-i18n="cmdBtn">تنفيذ</button>
+    </form>
+    <div id="cmd-feedback" class="cmd-feedback hidden"></div>
+  </div>
+
+  <!-- Main Multi-View Container -->
+  <main class="main-content">
+    <!-- [1] Home / Lobby -->
+    <section class="screen active" id="screen-home" aria-label="Home">
+      <div class="home-grid">
+        <div class="home-hero">
+          <div class="hero-eyebrow">GRANDMASTER COACH · MULTI-VIEW</div>
+          <h1 class="hero-title display-title" data-i18n="homeHeroTitle">تدريب شطرنج مركز بدون ازدحام</h1>
+          <p class="hero-desc" data-i18n="homeHeroDesc">العب ضد محرك قابل للتدرج من المبتدئ حتى مستوى الأستاذ، تدرّب على الافتتاحيات برموز ECO، وافحص أداءك الكامل بدقة.</p>
+
+          <div class="setup-row">
+            <div>
+              <div class="field-label"><span data-i18n="onboardColor">لون القطع</span></div>
+              <div class="seg-group" id="home-color-group">
+                <button type="button" class="seg-btn active" data-val="w" data-i18n="white">أبيض</button>
+                <button type="button" class="seg-btn" data-val="b" data-i18n="black">أسود</button>
+                <button type="button" class="seg-btn" data-val="random" data-i18n="random">عشوائي</button>
+              </div>
+            </div>
+            <div>
+              <div class="field-label">
+                <span data-i18n="onboardLevel">المستوى</span>
+                <span class="mono" id="home-level-readout" style="color:var(--accent);">5 · ~1250 ELO</span>
+              </div>
+              <input type="range" min="1" max="10" value="5" id="home-level-slider" class="level-slider" />
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" id="home-start-btn" data-i18n="homeStartGame">ابدأ مباراة جديدة</button>
+            <button type="button" class="btn btn-secondary hidden" id="home-resume-btn" data-i18n="homeResumeGame">استكمل المباراة الحالية</button>
+            <button type="button" class="btn btn-ghost" id="home-reopen-onboard" data-i18n="homeResetSetup">إعادة الإعداد المبدئي</button>
+          </div>
+        </div>
+
+        <aside class="home-side">
+          <div class="card">
+            <h3 data-i18n="homeRecentStats">ملخص الأداء</h3>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="stat-val" id="stat-games">0</div>
+                <div class="stat-lbl" data-i18n="homeGamesPlayed">المباريات</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val" id="stat-wins">0</div>
+                <div class="stat-lbl" data-i18n="homeWins">الانتصارات</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val" id="stat-acc">—</div>
+                <div class="stat-lbl" data-i18n="homeAvgAcc">متوسط الدقة</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val" id="stat-elo">—</div>
+                <div class="stat-lbl" data-i18n="homeLastElo">أداء آخر مباراة</div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="shortcut-card" data-jump="openings">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div class="shortcut-icon">📖</div>
+              <div>
+                <div class="shortcut-title" data-i18n="homeGoOpenings">مختبر الافتتاحيات</div>
+                <div class="shortcut-desc" data-i18n="homeGoOpeningsDesc">خطط الانتشار، الأفخاخ الشهيرة، والتدريب التفاعلي.</div>
+              </div>
+            </div>
+            <span style="color:var(--ink-soft);">→</span>
+          </button>
+
+          <button type="button" class="shortcut-card" data-jump="analysis">
+            <div style="display:flex;align-items:center;gap:14px;">
+              <div class="shortcut-icon">📊</div>
+              <div>
+                <div class="shortcut-title" data-i18n="homeGoAnalysis">تحليل المباراة</div>
+                <div class="shortcut-desc" data-i18n="homeGoAnalysisDesc">نقاط التحول، مراحل الدور، وخطة تدريب مركّزة.</div>
+              </div>
+            </div>
+            <span style="color:var(--ink-soft);">→</span>
+          </button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- [2] Play -->
+    <section class="screen" id="screen-play" aria-label="Play">
+      <div class="play-layout">
+        <div class="board-column">
+          <!-- Top Player Strip -->
+          <div class="player-strip" id="top-player-strip">
+            <div class="player-info">
+              <span class="player-dot b" id="top-dot"></span>
+              <strong id="top-name">Engine</strong>
+              <span class="mat-badge" id="top-mat"></span>
+            </div>
+            <div class="captured-tray" id="top-captured"></div>
+          </div>
+
+          <!-- Eval bar + 8x8 Board -->
+          <div class="board-stage">
+            <div class="eval-bar" id="play-eval-bar">
+              <div class="eval-fill" id="play-eval-fill"></div>
+              <span class="eval-label" id="play-eval-label">0.0</span>
+            </div>
+            <div class="board-frame">
+              <div class="chess-board" id="play-board" role="grid" aria-label="Chessboard"></div>
+            </div>
+          </div>
+
+          <!-- Bottom Player Strip -->
+          <div class="player-strip" id="bottom-player-strip">
+            <div class="player-info">
+              <span class="player-dot w" id="bottom-dot"></span>
+              <strong id="bottom-name">You</strong>
+              <span class="mat-badge" id="bottom-mat"></span>
+            </div>
+            <div class="captured-tray" id="bottom-captured"></div>
+          </div>
+
+          <!-- Concise Status Bar -->
+          <div class="status-bar">
+            <span id="play-status-text">دور الأبيض</span>
+            <span class="status-opening" id="play-opening-text"></span>
+          </div>
+
+          <!-- Single-line Illegal Move Banner -->
+          <div class="illegal-banner hidden" id="play-illegal-banner" role="alert"></div>
+        </div>
+
+        <!-- Side Coaching & Move Log -->
+        <div class="play-side">
+          <div class="quick-eval-card" id="quick-eval-card">
+            <div class="qe-head">
+              <span class="qe-title" data-i18n="playQuickEval">تقييم سريع</span>
+              <span class="move-badge" id="qe-badge">—</span>
+            </div>
+            <div id="qe-last-move" style="font-size:13.5px;font-weight:600;margin-bottom:4px;"></div>
+            <div class="qe-row">
+              <div class="qe-row-label" data-i18n="playActiveThreats">التهديدات النشطة</div>
+              <div id="qe-threats" style="font-size:13px;color:var(--ink-muted);"></div>
+            </div>
+            <div class="qe-row">
+              <div class="qe-row-label" data-i18n="playNextIdea">الفكرة التالية</div>
+              <div id="qe-idea" style="font-size:13px;color:var(--ink-muted);"></div>
+            </div>
+            <div class="coach-action-row" style="margin-top:10px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-hint" data-i18n="playHintBtn">تلميح</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-anatomy" data-i18n="playAnatomyBtn">تشريح الموقف</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-trap" data-i18n="playTrapBtn">فخ</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-open-audit" data-i18n="playOpeningAuditBtn">تقييم الافتتاحية</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-game-audit" data-i18n="playGameAuditBtn">تقييم المباراة</button>
+            </div>
+          </div>
+
+          <div class="moves-card">
+            <div class="moves-head">
+              <span data-i18n="playMoveHistory">سجل النقلات (SAN)</span>
+              <span class="mono" id="play-eval-num" style="color:var(--accent);font-size:12.5px;">0.00</span>
+            </div>
+            <div class="moves-list" id="play-moves-list"></div>
+            <form class="san-input-row" id="san-form">
+              <input type="text" id="san-input" class="san-input" data-i18n-placeholder="playSanPlaceholder" placeholder="اكتب نقلة SAN (مثل e4، Nf3، O-O)" autocomplete="off" />
+              <button type="submit" class="btn btn-primary btn-sm" data-i18n="playSanSend">العب</button>
+            </form>
+          </div>
+
+          <div class="coach-action-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-undo" data-i18n="playUndoBtn">تراجع</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-flip" data-i18n="playFlipBtn">اقلب الرقعة</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-resign" data-i18n="playResignBtn">استسلام</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-new-game" data-i18n="playNewGameBtn">مباراة جديدة</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- [3] Openings Lab -->
+    <section class="screen" id="screen-openings" aria-label="Openings Lab">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title display-title" data-i18n="openTitle">مختبر الافتتاحيات</h1>
+          <p class="section-subtitle" data-i18n="openSubtitle">اختر افتتاحية حسب أسلوبك، ادرس الخطط والأفخاخ، أو تدرّب تفاعليًا على الرقعة.</p>
+        </div>
+        <div class="seg-group" id="open-subtabs">
+          <button type="button" class="seg-btn active" data-sub="library" data-i18n="openTabLibrary">المكتبة والتدريب</button>
+          <button type="button" class="seg-btn" data-sub="audit" data-i18n="openTabAudit">تقييم الافتتاحية</button>
+        </div>
+      </div>
+
+      <!-- Library & Interactive Trainer -->
+      <div id="open-sub-library">
+        <div class="filter-bar">
+          <div class="seg-group" id="open-style-filters">
+            <button type="button" class="seg-btn active" data-style="all" data-i18n="openFilterAll">الكل</button>
+            <button type="button" class="seg-btn" data-style="classical" data-i18n="openFilterClassical">كلاسيكي</button>
+            <button type="button" class="seg-btn" data-style="aggressive" data-i18n="openFilterAggressive">هجومي</button>
+            <button type="button" class="seg-btn" data-style="solid" data-i18n="openFilterSolid">صلب</button>
+            <button type="button" class="seg-btn" data-style="gambit" data-i18n="openFilterGambit">غامبيت</button>
+          </div>
+          <div class="seg-group" id="open-color-filters">
+            <button type="button" class="seg-btn active" data-color="all" data-i18n="openFilterAll">الكل</button>
+            <button type="button" class="seg-btn" data-color="w" data-i18n="openForWhite">للأبيض</button>
+            <button type="button" class="seg-btn" data-color="b" data-i18n="openForBlack">للأسود</button>
+          </div>
+        </div>
+
+        <div class="open-grid">
+          <div class="opening-list" id="opening-list"></div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+              <div>
+                <span class="eco-tag" id="op-detail-eco">C50</span>
+                <h2 id="op-detail-name" style="margin-top:6px;">Italian Game</h2>
+              </div>
+              <div class="seg-group" id="open-mode-toggle">
+                <button type="button" class="seg-btn active" data-opmode="study" data-i18n="openModeStudy">وضع الشرح</button>
+                <button type="button" class="seg-btn" data-opmode="train" data-i18n="openModeTrain">التدريب التفاعلي</button>
+              </div>
+            </div>
+
+            <div class="open-workspace">
+              <div>
+                <div class="board-frame">
+                  <div class="chess-board" id="open-board"></div>
+                </div>
+                <div class="coach-action-row" style="margin-top:10px;justify-content:center;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="op-prev-btn" data-i18n="openPrev">السابق</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="op-next-btn" data-i18n="openNext">التالي</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="op-restart-btn" data-i18n="openRestart">إعادة</button>
+                  <button type="button" class="btn btn-ghost btn-sm hidden" id="op-hint-btn" data-i18n="openTrainHint">أظهر تلميحًا</button>
+                </div>
+                <div id="op-line-display" class="mono" style="margin-top:10px;font-size:12px;color:var(--ink-muted);line-height:1.8;text-align:center;"></div>
+                <div id="op-train-feedback" class="train-feedback hidden"></div>
+              </div>
+
+              <div>
+                <div class="info-block">
+                  <h4 data-i18n="openIdeaTitle">الفكرة المركزية</h4>
+                  <p id="op-detail-idea"></p>
+                </div>
+                <div class="info-block">
+                  <h4 data-i18n="openDevTitle">خطة الانتشار</h4>
+                  <p id="op-detail-dev"></p>
+                </div>
+                <div class="info-block">
+                  <h4 id="op-trap-title" data-i18n="openTrapTitle">الفخ الشهير</h4>
+                  <p id="op-detail-trap"></p>
+                  <button type="button" class="btn btn-secondary btn-sm" id="op-show-trap-btn" style="margin-top:10px;" data-i18n="openShowTrap">أظهر الفخ على الرقعة</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Opening Audit Report -->
+      <div id="open-sub-audit" class="hidden">
+        <div id="open-audit-content"></div>
+      </div>
+    </section>
+
+    <!-- [4] Analysis & Audit -->
+    <section class="screen" id="screen-analysis" aria-label="Analysis and Audit">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title display-title" data-i18n="anaTitle">التحليل والتقييم</h1>
+          <p class="section-subtitle" data-i18n="anaSubtitle">فحص شامل للمباراة، مراحل الدور، نقاط التحول، وخطة التدريب.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="ana-game-select" class="icon-btn" style="min-width:190px;" aria-label="Select game"></select>
+          <button type="button" class="btn btn-secondary btn-sm" id="ana-load-sample-btn" data-i18n="anaLoadSample">حمّل مباراة نموذجية</button>
+        </div>
+      </div>
+
+      <div id="analysis-content"></div>
+    </section>
+
+    <!-- [5] Settings & Themes -->
+    <section class="screen" id="screen-settings" aria-label="Settings and Themes">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title display-title" data-i18n="setTitle">الإعدادات والمظهر</h1>
+          <p class="section-subtitle" data-i18n="setSubtitle">تحكّم فوري في اللغة، الوضع، شكل الرقعة، شكل القطع، ومستوى المساعدة.</p>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <div class="card">
+          <h3 data-i18n="setLanguage">لغة الواجهة والشرح</h3>
+          <div class="seg-group" id="set-lang-group" style="margin-top:12px;">
+            <button type="button" class="seg-btn" data-val="ar">العربية (RTL)</button>
+            <button type="button" class="seg-btn" data-val="en">English (LTR)</button>
+          </div>
+
+          <h3 style="margin-top:22px;" data-i18n="setMode">وضع العرض</h3>
+          <div class="seg-group" id="set-mode-group" style="margin-top:12px;">
+            <button type="button" class="seg-btn" data-val="light" data-i18n="light">فاتح</button>
+            <button type="button" class="seg-btn" data-val="dark" data-i18n="dark">داكن</button>
+          </div>
+
+          <h3 style="margin-top:22px;" data-i18n="setAudio">المؤثرات الصوتية</h3>
+          <p style="font-size:12.5px;color:var(--ink-muted);margin:4px 0 10px;" data-i18n="setAudioDesc">أصوات هادئة للنقلات والأسر والكش.</p>
+          <div class="seg-group" id="set-audio-group">
+            <button type="button" class="seg-btn" data-val="on" data-i18n="on">تشغيل</button>
+            <button type="button" class="seg-btn" data-val="off" data-i18n="off">إيقاف</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 data-i18n="setBoardTheme">شكل الرقعة (Board Theme)</h3>
+          <div class="theme-swatches" id="set-board-swatches"></div>
+        </div>
+
+        <div class="card">
+          <h3 data-i18n="setPieceStyle">شكل القطع (Piece Style)</h3>
+          <div class="piece-swatch-grid" id="set-piece-swatches"></div>
+        </div>
+
+        <div class="card">
+          <h3 data-i18n="setHelpLevel">مستوى المساعدة والتوجيه</h3>
+          <div class="help-options" id="set-help-group">
+            <button type="button" class="help-option" data-val="minimal" data-i18n="setHelpMinimal">بسيط — شارات وتنبيهات مختصرة</button>
+            <button type="button" class="help-option" data-val="balanced" data-i18n="setHelpBalanced">متوازن — تقييم سريع وتهديدات</button>
+            <button type="button" class="help-option" data-val="coach" data-i18n="setHelpCoach">مدرب كامل — شرح موسّع وأفكار استراتيجية</button>
+          </div>
+
+          <h3 style="margin-top:22px;" data-i18n="setActions">إجراءات سريعة</h3>
+          <div class="coach-action-row" style="margin-top:10px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="set-reopen-onboard" data-i18n="setShowOnboard">فتح الإعداد المبدئي</button>
+            <button type="button" class="btn btn-danger btn-sm" id="set-clear-data" data-i18n="setClearData">مسح السجل والإحصائيات</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button class="mobile-nav-btn active" data-screen="home"><span>⌂</span><span data-i18n="navHome">الرئيسية</span></button>
+    <button class="mobile-nav-btn" data-screen="play"><span>♞</span><span data-i18n="navPlay">اللعب</span></button>
+    <button class="mobile-nav-btn" data-screen="openings"><span>📖</span><span data-i18n="navOpenings">الافتتاحيات</span></button>
+    <button class="mobile-nav-btn" data-screen="analysis"><span>📊</span><span data-i18n="navAnalysis">التحليل</span></button>
+    <button class="mobile-nav-btn" data-screen="settings"><span>⚙</span><span data-i18n="navSettings">الإعدادات</span></button>
+  </nav>
+
+  <!-- Onboarding Setup Modal (First Visit) -->
+  <div class="modal-backdrop hidden" id="onboard-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 class="display-title" data-i18n="onboardTitle">إعداد جلستك السريع</h2>
+          <p class="section-subtitle" style="margin-top:4px;" data-i18n="onboardSubtitle">اختر تفضيلاتك الأساسية لتبدأ فورًا.</p>
+        </div>
+        <span style="font-size:28px;">♔</span>
+      </div>
+
+      <div class="onboard-group">
+        <div class="field-label" data-i18n="onboardLang">اللغة</div>
+        <div class="seg-group" id="ob-lang">
+          <button type="button" class="seg-btn active" data-val="ar">العربية</button>
+          <button type="button" class="seg-btn" data-val="en">English</button>
+        </div>
+      </div>
+
+      <div class="onboard-group">
+        <div class="field-label" data-i18n="onboardTheme">المظهر</div>
+        <div class="seg-group" id="ob-mode">
+          <button type="button" class="seg-btn active" data-val="light" data-i18n="light">فاتح</button>
+          <button type="button" class="seg-btn" data-val="dark" data-i18n="dark">داكن</button>
+        </div>
+      </div>
+
+      <div class="onboard-group">
+        <div class="field-label" data-i18n="onboardColor">لون القطع</div>
+        <div class="seg-group" id="ob-color">
+          <button type="button" class="seg-btn active" data-val="w" data-i18n="white">أبيض</button>
+          <button type="button" class="seg-btn" data-val="b" data-i18n="black">أسود</button>
+        </div>
+      </div>
+
+      <div class="onboard-group">
+        <div class="field-label">
+          <span data-i18n="onboardLevel">المستوى</span>
+          <span class="mono" id="ob-level-readout" style="color:var(--accent);">5 · ~1250 ELO</span>
+        </div>
+        <input type="range" min="1" max="10" value="5" id="ob-level" class="level-slider" />
+      </div>
+
+      <div class="onboard-group">
+        <div class="field-label" data-i18n="onboardStartScreen">شاشة البداية</div>
+        <div class="seg-group" id="ob-screen">
+          <button type="button" class="seg-btn active" data-val="home" data-i18n="navHome">الرئيسية</button>
+          <button type="button" class="seg-btn" data-val="play" data-i18n="navPlay">اللعب</button>
+          <button type="button" class="seg-btn" data-val="openings" data-i18n="navOpenings">الافتتاحيات</button>
+          <button type="button" class="seg-btn" data-val="analysis" data-i18n="navAnalysis">التحليل</button>
+          <button type="button" class="seg-btn" data-val="settings" data-i18n="navSettings">الإعدادات</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="ob-start-btn" style="width:100%;margin-top:8px;" data-i18n="onboardStartBtn">ابدأ الآن</button>
+    </div>
+  </div>
+
+  <!-- Promotion Picker Modal -->
+  <div class="modal-backdrop hidden" id="promo-modal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width:360px;text-align:center;">
+      <h3 data-i18n="playPromoteTitle">ترقية البيدق</h3>
+      <div class="promo-grid" id="promo-grid"></div>
+    </div>
+  </div>
+
+  <!-- Anatomy / Trap Info Modal -->
+  <div class="modal-backdrop hidden" id="info-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="info-modal-title"></h3>
+        <button type="button" class="icon-btn" id="info-modal-close">✕</button>
+      </div>
+      <div id="info-modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/pieces.js"></script>
+  <script src="js/chess-engine.js"></script>
+  <script src="js/openings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
