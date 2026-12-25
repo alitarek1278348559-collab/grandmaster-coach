@@ -1,0 +1,6 @@
+android/.build/
+android/release-key.jks
+android/assets/www/
+dist/
+*.idsig
+.DS_Store

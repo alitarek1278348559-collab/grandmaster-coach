@@ -35,6 +35,18 @@ python3 -m http.server 8000
 
 ثم افتح `http://localhost:8000`.
 
+## تطبيق أندرويد / Android APK
+
+يتضمن المستودع غلاف Android WebView خفيف وأوفلاين بالكامل (يعمل على Android 6.0 حتى Android 15+) مع دعم العربية والإنجليزية واسم مترجم (`أستاذ الشطرنج` / `Grandmaster Coach`) وزر الرجوع الذكي.
+
+يمكنك تحميل ملف `grandmaster-coach.apk` الجاهز من صفحة **Releases** على GitHub، أو بناؤه محليًا بـ Android SDK عبر:
+
+```bash
+./build-apk.sh
+```
+
+سيتم إنتاج الملف الموقّع في `dist/grandmaster-coach.apk`.
+
 ## هيكل المشروع / Project Structure
 
 ```
